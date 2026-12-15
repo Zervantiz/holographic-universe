@@ -3,33 +3,153 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#07131d">
-    <title>Dominion Engine Evaluation</title>
+    <meta name="theme-color" content="#030a12">
+    <meta name="description" content="Dominion space sandbox playable engine preview">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <title>DOMINION // Creator Flight</title>
   </head>
   <body>
-    <canvas id="renderCanvas" aria-label="Dominion 3D viewport"></canvas>
+    <canvas id="renderCanvas" aria-label="Dominion three-dimensional space environment"></canvas>
+    <div class="scanlines" aria-hidden="true"></div>
+    <div id="targetReticle" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
+
     <header id="topbar">
-      <div>
-        <strong>DOMINION / ENGINE LAB</strong>
-        <span id="engineInfo">initializing</span>
+      <a class="brand" href="/" aria-label="Dominion home">
+        <span class="brand-mark">D</span>
+        <span><b>DOMINION</b><small>CREATOR FLIGHT SYSTEMS</small></span>
+      </a>
+      <div class="backend-status"><span class="live-dot"></span><span id="engineInfo">INITIALIZING ENGINE</span></div>
+      <nav class="tabs" aria-label="Command panels">
+        <button data-panel="navigation">NAV</button>
+        <button data-panel="systems">SYSTEMS</button>
+        <button data-panel="tactical">TACTICAL</button>
+        <button data-panel="construction">BUILD</button>
+        <button data-panel="performance">PERF</button>
+      </nav>
+      <div class="top-actions">
+        <button id="pauseButton" aria-label="Pause simulation">Ⅱ</button>
+        <button id="cameraButton" aria-label="Change camera mode">CHASE</button>
+        <a id="legacyButton" href="/v17/index.html" target="_blank" rel="noopener">V17</a>
       </div>
-      <a id="legacyButton" href="/v17/index.html" target="_blank" rel="noopener">OPEN V17</a>
     </header>
-    <aside id="selection">
-      <b>SELECTION</b>
-      <div id="selectionText">Tap an object</div>
+
+    <aside id="leftPanel" class="panel glass" aria-label="System overview">
+      <div class="panel-title"><span>LOCAL SYSTEM</span><button class="panel-close" aria-label="Close panel">×</button></div>
+      <div class="planet-title"><span class="orb-icon"></span><div><b>ELYSIUM SYSTEM</b><small>SECTOR 01 · INNER ORBIT</small></div></div>
+      <div class="system-readout">
+        <div><span>PRIMARY</span><b>ELYSIUM</b></div>
+        <div><span>CLASS</span><b>OCEANIC · M</b></div>
+        <div><span>RADIUS</span><b>4,880 km</b></div>
+        <div><span>SURFACE G</span><b>0.82 g</b></div>
+        <div><span>ORBITAL SITE</span><b>ASTERION RING</b></div>
+      </div>
+      <div class="system-separator"></div>
+      <div class="panel-title mini-title">TRACKED CONTACTS <span id="contactCount">05</span></div>
+      <div id="contactList" class="contact-list"></div>
+      <canvas id="radar" width="220" height="160" aria-label="Local tactical radar"></canvas>
+      <div class="radar-legend"><span>● OWN</span><span>◇ STRUCTURE</span><span>· CONTACT</span></div>
     </aside>
-    <aside id="telemetry">
-      <b>TELEMETRY</b>
-      <div id="telemetryText">Waiting for physics</div>
+
+    <aside id="rightPanel" class="panel glass" aria-label="Flight and target telemetry">
+      <div class="panel-title"><span>FLIGHT TELEMETRY</span><span id="flightState" class="state-chip">NOMINAL</span></div>
+      <div class="ship-readout">
+        <small>VESSEL / PATHFINDER-01</small>
+        <b id="shipVelocity">0.0 <em>m/s</em></b>
+        <span>RELATIVE VELOCITY</span>
+      </div>
+      <div class="readout-row"><span>HEADING</span><b id="headingValue">000°</b></div>
+      <div class="readout-row"><span>POSITION</span><b id="positionValue">0, 0, 0</b></div>
+      <div class="status-meter"><div class="readout-row"><span>HULL</span><b id="hullValue">100%</b></div><i><span id="hullBar" class="hull-bar"></span></i></div>
+      <div class="status-meter"><div class="readout-row"><span>SHIELDS</span><b id="shieldValue">100%</b></div><i><span id="shieldBar" class="shield-bar"></span></i></div>
+      <div class="status-meter"><div class="readout-row"><span>REACTOR</span><b id="powerValue">100%</b></div><i><span id="powerBar" class="power-bar"></span></i></div>
+      <div class="system-separator"></div>
+      <div class="panel-title mini-title">TARGET SOLUTION</div>
+      <div id="targetInfo" class="target-info"><span class="muted">NO TARGET DESIGNATED</span></div>
+      <button id="clearTarget" class="wide-button">CLEAR TARGET</button>
     </aside>
-    <nav id="controls" aria-label="Simulation controls">
-      <button data-action="fire">FIRE</button>
-      <button data-action="break">BREAK JOINT</button>
-      <button data-action="explosion">EXPLOSION</button>
-      <button data-action="reset">RESET</button>
-      <button data-action="benchmark">RUN 10 S BENCHMARK</button>
-    </nav>
+
+    <section id="navigationPanel" class="drawer glass" hidden>
+      <div class="panel-title"><span>NAVIGATION / CONTACTS</span><button class="drawer-close" aria-label="Close navigation panel">×</button></div>
+      <div id="navigationContent"></div>
+    </section>
+    <section id="systemsPanel" class="drawer glass" hidden>
+      <div class="panel-title"><span>SHIP SYSTEMS</span><button class="drawer-close" aria-label="Close systems panel">×</button></div>
+      <div id="systemsContent"></div>
+      <div class="drawer-actions"><button data-action="fire">FIRE KINETIC ROUND</button><button data-action="reset">RECOVER FLIGHT</button></div>
+    </section>
+    <section id="tacticalPanel" class="drawer glass" hidden>
+      <div class="panel-title"><span>TACTICAL PICTURE</span><button class="drawer-close" aria-label="Close tactical panel">×</button></div>
+      <div id="tacticalContent"></div>
+      <div class="drawer-actions"><button data-action="fire">FIRE AT CURRENT TARGET</button><button data-action="explosion">TEST IMPULSE</button></div>
+    </section>
+    <section id="constructionPanel" class="drawer glass" hidden>
+      <div class="panel-title"><span>ORBITAL CONSTRUCTION</span><button class="drawer-close" aria-label="Close construction panel">×</button></div>
+      <p class="panel-description">Add a physical component to the local orbital assembly. Components have mass, integrity, collision and breakable structural joints.</p>
+      <div class="component-grid">
+        <button data-component="strut"><b>TRUSS</b><small>5.0 m · 18 t</small></button>
+        <button data-component="panel"><b>ARRAY</b><small>4.0 × 3.5 m · 12 t</small></button>
+        <button data-component="hub"><b>HUB</b><small>2.4 m · 28 t</small></button>
+      </div>
+      <div id="constructionStatus" class="construction-status">Select a module to preview placement.</div>
+      <div class="drawer-actions"><button id="placeComponent" disabled>PLACE PREVIEW</button><button id="cancelBuild" disabled>CANCEL</button></div>
+      <div class="drawer-actions"><button id="breakConnection">BREAK TARGET JOINT</button><button id="removeComponent">REMOVE SELECTED</button></div>
+    </section>
+    <section id="performanceDrawer" class="drawer glass" hidden>
+      <div class="panel-title"><span>RENDER / SIMULATION TEST</span><button class="drawer-close" aria-label="Close performance panel">×</button></div>
+      <p class="panel-description">Use identical camera, pixel ratio and timing for repeatable comparisons. Browser background throttling and virtual GPU rendering are reported by the measurement, not corrected away.</p>
+      <label class="test-label" for="testScenario">CONTROLLED SCENE</label>
+      <select id="testScenario">
+        <option value="empty">Empty viewport</option>
+        <option value="planet">Planet only</option>
+        <option value="ship">Planet + spacecraft</option>
+        <option value="station">Planet + spacecraft + station</option>
+        <option value="debris10">Full scene + 10 debris</option>
+        <option value="debris50">Full scene + 50 debris</option>
+        <option value="debris100">Full scene + 100 debris</option>
+      </select>
+      <div class="drawer-actions"><button id="runBenchmark">SAMPLE 8 SECONDS</button><button id="restoreScene">RESTORE FLIGHT SCENE</button></div>
+      <div class="quality-row"><label><input id="shadowsToggle" type="checkbox"> DIRECTIONAL SHADOWS</label><label><input id="starsToggle" type="checkbox" checked> STAR / ASTEROID INSTANCING</label></div>
+      <pre id="benchmarkOutput" class="benchmark-output">No sample yet. Run one controlled scene at a time.</pre>
+    </section>
+
+    <section id="performancePanel" class="panel glass" aria-label="Performance monitor">
+      <div class="perf-label"><span>RENDER</span><b id="fpsValue">-- FPS</b></div>
+      <div class="perf-label"><span>FRAME</span><b id="frameValue">-- ms</b></div>
+      <div class="perf-label"><span>PHYSICS</span><b id="physicsValue">-- ms</b></div>
+      <div class="perf-label"><span>RIGID BODIES</span><b id="bodyCount">--</b></div>
+      <div class="perf-label"><span>OBJECTS</span><b id="objectCount">--</b></div>
+      <div class="perf-label"><span>JS HEAP</span><b id="memoryValue">N/A</b></div>
+    </section>
+
+    <div id="reticle" aria-hidden="true"><span></span></div>
+    <div id="notification" role="status" aria-live="polite"></div>
+    <div id="pausedOverlay" hidden><div class="pause-card"><span>SIMULATION PAUSED</span><button id="resumeButton">RESUME</button></div></div>
+
+    <div id="flightControls" aria-label="Touch flight controls">
+      <div class="stick-group">
+        <div id="moveStick" class="stick" role="slider" aria-label="Translation joystick" tabindex="0"><span class="stick-label">THRUST</span><i class="stick-knob"></i></div>
+        <small>TRANSLATION</small>
+      </div>
+      <div class="touch-commands">
+        <button data-action="fire" aria-label="Fire weapon">FIRE</button>
+        <button id="boostButton" aria-label="Boost">BOOST</button>
+        <button data-action="reset" aria-label="Recover spacecraft">RECOVER</button>
+      </div>
+      <div class="stick-group">
+        <div id="rotationStick" class="stick" role="slider" aria-label="Rotation joystick" tabindex="0"><span class="stick-label">ATTITUDE</span><i class="stick-knob"></i></div>
+        <small>ROTATION</small>
+      </div>
+    </div>
+
+    <footer id="bottomHud">
+      <span class="hud-key">FLIGHT COMPUTER</span>
+      <span id="flightReadout">STANDBY</span>
+      <span class="hud-separator"></span>
+      <span id="targetReadout">TARGET: NONE</span>
+      <span class="hud-spacer"></span>
+      <span id="controlHint">WASD THRUST · ARROWS ATTITUDE · DRAG CAMERA</span>
+    </footer>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
