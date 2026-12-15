@@ -1,0 +1,20 @@
+{
+  "name": "holographic-universe-dominion",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config vite.config.ts",
+    "build": "tsc -p tsconfig.json --noEmit && vite build --config vite.config.ts",
+    "preview": "vite preview --config vite.config.ts",
+    "benchmark": "vite preview --config vite.config.ts --host 127.0.0.1 --port 4174"
+  },
+  "dependencies": {
+    "@babylonjs/core": "9.40.0",
+    "@dimforge/rapier3d-compat": "0.21.0"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vite": "8.4.4"
+  }
+}

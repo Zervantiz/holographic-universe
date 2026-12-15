@@ -1,0 +1,83 @@
+:root {
+  color: #d8eff7;
+  background: #02070b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; touch-action: none; }
+#renderCanvas { width: 100%; height: 100%; display: block; outline: none; }
+
+#topbar, #selection, #telemetry, #controls {
+  position: fixed;
+  z-index: 10;
+  background: rgba(3, 16, 24, 0.82);
+  border: 1px solid rgba(99, 205, 232, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+#topbar {
+  top: max(8px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  right: max(8px, env(safe-area-inset-right));
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px 5px 12px;
+  pointer-events: auto;
+}
+
+#topbar div { display: flex; flex-direction: column; }
+#topbar strong { letter-spacing: 0.12em; font-size: 12px; }
+#topbar span { color: #86aeb9; font-size: 10px; }
+
+#selection, #telemetry {
+  top: 62px;
+  width: min(260px, calc(100vw - 16px));
+  padding: 8px 10px;
+  font-size: 11px;
+  line-height: 1.45;
+  pointer-events: none;
+}
+#selection { left: max(8px, env(safe-area-inset-left)); }
+#telemetry { right: max(8px, env(safe-area-inset-right)); }
+
+#controls {
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 5px;
+  padding: 5px;
+  max-width: calc(100vw - 16px);
+  overflow-x: auto;
+  touch-action: manipulation;
+}
+
+button, #legacyButton {
+  min-height: 42px;
+  min-width: 64px;
+  border: 1px solid #4aa8c2;
+  border-radius: 3px;
+  background: #091b25;
+  color: #bfeaf7;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  touch-action: manipulation;
+}
+button:active, #legacyButton:active { background: #164659; }
+#legacyButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+@media (max-width: 700px) {
+  #telemetry { display: none; }
+  #selection { width: 220px; }
+  #controls button { padding: 6px 8px; }
+}

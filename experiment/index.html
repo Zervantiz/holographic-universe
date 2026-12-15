@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#07131d">
+    <title>Dominion Engine Evaluation</title>
+  </head>
+  <body>
+    <canvas id="renderCanvas" aria-label="Dominion 3D viewport"></canvas>
+    <header id="topbar">
+      <div>
+        <strong>DOMINION / ENGINE LAB</strong>
+        <span id="engineInfo">initializing</span>
+      </div>
+      <a id="legacyButton" href="/v17/index.html" target="_blank" rel="noopener">OPEN V17</a>
+    </header>
+    <aside id="selection">
+      <b>SELECTION</b>
+      <div id="selectionText">Tap an object</div>
+    </aside>
+    <aside id="telemetry">
+      <b>TELEMETRY</b>
+      <div id="telemetryText">Waiting for physics</div>
+    </aside>
+    <nav id="controls" aria-label="Simulation controls">
+      <button data-action="fire">FIRE</button>
+      <button data-action="break">BREAK JOINT</button>
+      <button data-action="explosion">EXPLOSION</button>
+      <button data-action="reset">RESET</button>
+      <button data-action="benchmark">RUN 10 S BENCHMARK</button>
+    </nav>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
